@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbe8ed">
+  <title>Признание в любви</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #592437;
+      --rose: #a63e62;
+      --ease: cubic-bezier(.22,.75,.22,1);
+      font-family: system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 40%, #fff8f5 0%, transparent 58%),
+        radial-gradient(ellipse at 15% 92%, #f6d5e0, transparent 62%),
+        #fbe8ed;
+    }
+
+    .page {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: 28px 20px;
+      overflow: clip;
+    }
+
+    .frame {
+      position: absolute;
+      inset: clamp(9px, 2.6vw, 32px);
+      border: 1px solid #aa5a7530;
+      border-radius: 24px;
+      pointer-events: none;
+    }
+
+    .frame span {
+      position: absolute;
+      color: #a65372;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .frame span:nth-child(1) { top: 12px; left: 13px; }
+    .frame span:nth-child(2) { top: 12px; right: 13px; }
+    .frame span:nth-child(3) { bottom: 12px; left: 13px; }
+    .frame span:nth-child(4) { bottom: 12px; right: 13px; }
+
+    .stationery {
+      width: min(100%, 520px);
+      text-align: center;
+    }
+
+    .ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--rose);
+      font-size: 20px;
+    }
+
+    .ornament::before, .ornament::after {
+      content: "";
+      width: 42px;
+      height: 1px;
+      background: #b65f7b65;
+    }
+
+    h1, h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+      text-wrap: balance;
+    }
+
+    h1 {
+      margin: 10px 0 clamp(22px, 5vh, 43px);
+      font-size: clamp(2.1rem, 7vw, 4.65rem);
+      line-height: 1.03;
+      letter-spacing: -.055em;
+    }
+
+    .envelope {
+      position: relative;
+      isolation: isolate;
+      width: min(100%, 410px);
+      margin: auto;
+      height: clamp(205px, 58vw, 254px);
+      perspective: 1050px;
+      transition: height .75s var(--ease);
+    }
+
+    .envelope.is-open { height: 375px; }
+
+    .back, .pocket, .flap {
+      position: absolute;
+      inset: auto 0 0;
+      height: clamp(160px, 48vw, 234px);
+      border-radius: 7px 7px 15px 15px;
+    }
+
+    .back {
+      background: linear-gradient(145deg, #edadc0, #cd7798);
+      box-shadow: 0 22px 40px -17px #8f365b68, 0 5px 12px #9a426526;
+    }
+
+    .pocket {
+      z-index: 3;
+      background:
+        linear-gradient(32deg, #f8c7d4 49.5%, transparent 50%) bottom left / 51% 100% no-repeat,
+        linear-gradient(-32deg, #f3b4c9 49.5%, transparent 50%) bottom right / 51% 100% no-repeat,
+        linear-gradient(145deg, #f9d5df, #e99db7);
+      clip-path: polygon(0 0, 50% 62%, 100% 0, 100% 100%, 0 100%);
+      pointer-events: none;
+    }
+
+    .flap {
+      z-index: 4;
+      bottom: clamp(160px, 48vw, 234px);
+      height: clamp(100px, 32vw, 151px);
+      transform-origin: center top;
+      top: auto;
+      background: linear-gradient(160deg, #fce1e8, #efb4c8 80%);
+      clip-path: polygon(0 0, 100% 0, 100% 4%, 53% 96%, 50% 100%, 47% 96%, 0 4%);
+      translate: 0 100%;
+      transform: rotateX(0deg);
+      transition: transform .6s var(--ease), z-index 0s .25s;
+      pointer-events: none;
+    }
+
+    .is-open .flap { z-index: 1; transform: rotateX(-175deg); }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible { outline: 3px solid #74223f; outline-offset: 4px; }
+
+    .opener {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      width: 100%;
+      border: 0;
+      border-radius: 15px;
+      background: transparent;
+      color: #fff3f5;
+      transition: opacity .24s;
+    }
+
+    .is-open .opener { opacity: 0; pointer-events: none; }
+
+    .seal {
+      position: absolute;
+      bottom: clamp(46px, 16vw, 64px);
+      left: 50%;
+      translate: -50% 0;
+      display: grid;
+      place-items: center;
+      width: 67px;
+      height: 67px;
+      border-radius: 46% 52% 47% 53%;
+      border: 1px solid #b95477;
+      background: radial-gradient(circle at 34% 26%, #dc819c, #ad446a 78%);
+      box-shadow: inset 0 0 0 5px #fff2f226, 0 5px 11px #8d365754;
+      font: 29px Georgia, serif;
+      transition: scale .25s var(--ease);
+    }
+
+    @media (hover: hover) {
+      .opener:hover .seal { scale: 1.1; }
+    }
+
+    .hint {
+      margin: 26px 0 0;
+      color: #803952;
+      font-size: .85rem;
+      letter-spacing: .045em;
+      transition: opacity .3s;
+    }
+
+    .stationery:has(.is-open) .hint { opacity: 0; }
+
+    .letter {
+      position: absolute;
+      z-index: 2;
+      bottom: 8px;
+      left: 50%;
+      width: 91%;
+      min-height: 227px;
+      display: grid;
+      place-items: center;
+      padding: 18px 15px 24px;
+      border: 1px solid #e6b3c2;
+      border-radius: 10px;
+      color: var(--ink);
+      background: #fff9f5;
+      box-shadow: 0 8px 26px #8d365725, inset 0 0 0 5px #fff9f5, inset 0 0 0 6px #ebc8d1;
+      opacity: 0;
+      translate: -50% 0;
+      scale: .88;
+      transition: translate .78s var(--ease), scale .78s var(--ease), opacity .35s;
+    }
+
+    .is-open .letter {
+      z-index: 4;
+      opacity: 1;
+      translate: -50% clamp(-173px, calc(-48vw + 49px), -111px);
+      scale: 1;
+      transition-delay: .34s;
+    }
+
+    .letter-content { width: 100%; }
+    .letter-heart { color: var(--rose); font-size: 25px; line-height: 1; }
+
+    h2 {
+      margin: 13px 0 19px;
+      font-size: clamp(1.7rem, 5.5vw, 2.55rem);
+      line-height: 1.08;
+    }
+
+    h2:focus { outline: none; }
+
+    .answers {
+      display: flex;
+      width: min(100%, 290px);
+      margin: auto;
+      min-height: 65px;
+      align-items: center;
+    }
+
+    .answers button {
+      min-width: 0;
+      min-height: 44px;
+      padding: 0;
+      border-radius: 999px;
+      overflow: hidden;
+      font-weight: 650;
+      transition: height .36s var(--ease), flex-basis .36s var(--ease),
+        margin .36s var(--ease), opacity .3s, background-color .2s, font-size .36s var(--ease);
+    }
+
+    .yes {
+      flex: 1 1 0;
+      height: var(--yes-height, 48px);
+      color: #fff;
+      background: var(--rose);
+      border: 1px solid transparent;
+      font-size: var(--yes-font, 1rem);
+    }
+
+    .yes:hover { background: #8d3050; }
+
+    .no {
+      flex: 0 0 max(44px, var(--no-width, 42%));
+      height: var(--no-height, 55px);
+      margin-left: 9px;
+      border: 1px solid #dca2b6;
+      background: #fbe9ef;
+      color: #782e49;
+      font-size: var(--no-font, 1rem);
+    }
+
+    .no:hover { background: #f6d8e3; }
+
+    .no.is-gone {
+      flex-basis: 0;
+      margin-left: 0;
+      border-width: 0;
+      opacity: 0;
+      visibility: hidden;
+      transition: flex-basis .36s var(--ease), margin .36s var(--ease),
+        opacity .25s, visibility 0s .36s;
+    }
+
+    .letter.is-celebrating .letter-content { animation: reveal .55s var(--ease) both; }
+    .letter.is-celebrating h2 { margin-bottom: 0; }
+    [hidden] { display: none !important; }
+
+    .burst {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      color: var(--color);
+      font: var(--size) Georgia, serif;
+      line-height: 1;
+      animation: scatter var(--duration) var(--ease) both;
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(8px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes scatter {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+      16% { opacity: 1; }
+      72% { opacity: .9; }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)))
+          rotate(var(--turn)) scale(.7);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .envelope.is-open { height: 352px; }
+      .seal { width: 59px; height: 59px; font-size: 25px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="frame" aria-hidden="true"><span>✧</span><span>✧</span><span>✧</span><span>✧</span></div>
+
+    <section class="stationery" aria-labelledby="title">
+      <div class="ornament" aria-hidden="true">♥</div>
+      <h1 id="title">Признание в любви</h1>
+
+      <div class="envelope" id="envelope">
+        <div class="back" aria-hidden="true"></div>
+        <div class="flap" aria-hidden="true"></div>
+        <div class="pocket" aria-hidden="true"></div>
+
+        <section class="letter" id="letter" aria-labelledby="message" aria-hidden="true" inert>
+          <div class="letter-content">
+            <div class="letter-heart" aria-hidden="true">♥</div>
+            <h2 id="message" tabindex="-1">Ты любишь меня?</h2>
+            <div class="answers" id="answers">
+              <button class="yes" id="yes" type="button">Да</button>
+              <button class="no" id="no" type="button">Нет</button>
+            </div>
+          </div>
+        </section>
+
+        <button class="opener" id="opener" type="button" aria-label="Открыть конверт"
+          aria-controls="letter" aria-describedby="hint">
+          <span class="seal" aria-hidden="true">♥</span>
+        </button>
+      </div>
+
+      <p class="hint" id="hint">Нажми на конверт, чтобы открыть письмо</p>
+    </section>
+    <div class="burst" id="burst" aria-hidden="true"></div>
+  </main>
+
+  <script>
+    const envelope = document.querySelector('#envelope');
+    const opener = document.querySelector('#opener');
+    const letter = document.querySelector('#letter');
+    const message = document.querySelector('#message');
+    const answers = document.querySelector('#answers');
+    const yes = document.querySelector('#yes');
+    const no = document.querySelector('#no');
+    const burst = document.querySelector('#burst');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const noWidths = [42, 34, 28, 22, 15, 0];
+    let declines = 0;
+
+    opener.addEventListener('click', () => {
+      opener.disabled = true;
+      envelope.classList.add('is-open');
+      letter.inert = false;
+      letter.removeAttribute("aria-hidden");
+      message.focus({ preventScroll: true });
+    });
+
+    no.addEventListener('click', () => {
+      declines += 1;
+      answers.style.setProperty('--yes-height', (48 + declines * 3) + 'px');
+      answers.style.setProperty('--yes-font', (1 + declines * .07) + 'rem');
+
+      if (declines === noWidths.length - 1) {
+        yes.focus({ preventScroll: true });
+        no.disabled = true;
+        no.classList.add('is-gone');
+        return;
+      }
+
+      answers.style.setProperty('--no-width', noWidths[declines] + '%');
+      answers.style.setProperty('--no-height', Math.max(44, 55 - declines * 3) + 'px');
+      answers.style.setProperty('--no-font', (1 - declines * .06) + 'rem');
+    });
+
+    yes.addEventListener('click', () => {
+      const button = yes.getBoundingClientRect();
+      message.textContent = 'Я тоже тебя люблю!';
+      answers.hidden = true;
+      letter.classList.add('is-celebrating');
+      message.focus({ preventScroll: true });
+
+      if (!reducedMotion.matches) {
+        scatterHearts(button.left + button.width / 2, button.top + button.height / 2);
+      }
+    });
+
+    function scatterHearts(x, y) {
+      const colors = ['#b64870', '#e47198', '#ca5984', '#a13561', '#f093ad'];
+      const radius = Math.min(window.innerWidth, window.innerHeight) * .44;
+
+      for (let index = 0; index < 42; index += 1) {
+        const heart = document.createElement('span');
+        const angle = index * Math.PI * 2 / 42 + Math.random() * .28;
+        const distance = radius * (.45 + Math.random() * .65);
+        heart.className = 'particle';
+        heart.textContent = '♥';
+        heart.style.left = x + 'px';
+        heart.style.top = y + 'px';
+        heart.style.setProperty('--x', Math.cos(angle) * distance + 'px');
+        heart.style.setProperty('--y', Math.sin(angle) * distance + 'px');
+        heart.style.setProperty('--turn', (Math.random() * 320 - 160) + 'deg');
+        heart.style.setProperty('--color', colors[index % colors.length]);
+        heart.style.setProperty('--size', (12 + Math.random() * 21) + 'px');
+        heart.style.setProperty('--duration', (900 + Math.random() * 650) + 'ms');
+        burst.append(heart);
+      }
+
+      window.setTimeout(() => burst.replaceChildren(), 1700);
+    }
+  </script>
+</body>
+</html>
